@@ -68,8 +68,8 @@ public class XPT_ReleaseInfeed : ReleaseInfeed
 
             if (XPT_Data.m_byPass)
             {
-                m_edcLogger.Info(" seletiv ： " + $"Release Infeed failed! 执行ByPass模式");
-                OnShowMessage(Enum_LogType.Info, $"Release Infeed : 执行ByPass模式");
+                m_edcLogger.Info(" seletiv ： " + $"执行ByPass模式");
+                OnShowMessage(Enum_LogType.Info, "执行ByPass模式 Barcode: " + base.m_Request.ma_edcIdentifier[0].m_strValue);
             }
             else if (string.IsNullOrEmpty(base.m_Request.ma_edcIdentifier[0].m_strValue))
             {
