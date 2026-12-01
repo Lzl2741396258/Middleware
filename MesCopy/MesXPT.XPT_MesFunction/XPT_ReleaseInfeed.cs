@@ -68,24 +68,26 @@ public class XPT_ReleaseInfeed : ReleaseInfeed
 
             if (XPT_Data.m_byPass)
             {
+                base.r_edcResult = new Edc_Result
+                {
+                    m_enuResultCode = Enum_ResponseCode.ok
+                };
                 m_edcLogger.Info(" seletiv ： " + $"执行ByPass模式");
                 OnShowMessage(Enum_LogType.Info, "执行ByPass模式 Barcode: " + base.m_Request.ma_edcIdentifier[0].m_strValue);
             }
             else if (string.IsNullOrEmpty(base.m_Request.ma_edcIdentifier[0].m_strValue))
             {
                 
-                XPT_Data.m_strAlarmMessage += "条码为空";
-                //base.r_edcResult = new Edc_Result
-                //{
-                //    m_enuResultCode = Enum_ResponseCode.fehler,
-                //    m_strText = XPT_Data.m_strAlarmMessage
-                //};
-                //base.r_enuComingRelease = Enum_ComingRelease.transfer;
+                XPT_Data.m_strAlarmMessage = "条码为空";
+                // EinlaufFreigabe 必须是 transfer/blockieren/ausschleussen 之一，
+                // 返回 NichtDefiniert 会导致 Ersa 软件解析失败并弹出无法关闭的错误框。
+                // 未扫到条码时按放行处理，不阻断产线。
                 base.r_edcResult = new Edc_Result
                 {
-                    m_enuResultCode = Enum_ResponseCode.ok
+                    m_enuResultCode = Enum_ResponseCode.ok,
+                    m_strText = XPT_Data.m_strAlarmMessage
                 };
-                base.r_enuComingRelease = Enum_ComingRelease.NichtDefiniert;
+                base.r_enuComingRelease = Enum_ComingRelease.transfer;
 
                 XPT_Data.m_result = false;
 
@@ -163,10 +165,9 @@ public class XPT_ReleaseInfeed : ReleaseInfeed
                         m_enuResultCode = Enum_ResponseCode.fehler
                     };
 
-                    //base.r_enuComingRelease = Enum_ComingRelease.transfer;
+                    base.r_enuComingRelease = Enum_ComingRelease.transfer;
                     OnShowMessage(Enum_LogType.Info, result.Message);
                     OnShowMessage(Enum_LogType.Info, "Release Infeed  fail: " + m_Config.m_strCode + base.r_enuComingRelease);
-
                 }
             }
 

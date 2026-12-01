@@ -76,6 +76,34 @@ public class FrmSettingPlatform : Form
     public FrmSettingPlatform(XPT_Config i_Config, Inf_Logger i_edcLogger, Edc_Account i_edcAccount)
     {
         InitializeComponent();
+
+        // 设计器无法保存 ToolStripControlHost，会丢掉挂载代码，因此在这里手动把 LED 和状态文字挂到工具栏
+        pnlSerialStatusLight.Size = new Size(24, 24);
+        var serialLightHost = new ToolStripControlHost(pnlSerialStatusLight)
+        {
+            Margin = new Padding(8, 3, 2, 3)
+        };
+        var serialTextHost = new ToolStripControlHost(lblSerialStatusText)
+        {
+            Margin = new Padding(2, 6, 4, 3)
+        };
+        int insertIndex = toolStrip1.Items.IndexOf(m_tsbtnSerialConfig);
+        if (insertIndex >= 0)
+        {
+            toolStrip1.Items.Insert(insertIndex + 1, serialLightHost);
+            toolStrip1.Items.Insert(insertIndex + 2, serialTextHost);
+        }
+        else
+        {
+            toolStrip1.Items.Add(serialLightHost);
+            toolStrip1.Items.Add(serialTextHost);
+        }
+
+        // 设置 LED 圆形 Region（必须在尺寸确定之后）
+        var path = new System.Drawing.Drawing2D.GraphicsPath();
+        path.AddEllipse(0, 0, Math.Max(1, pnlSerialStatusLight.Width - 1), Math.Max(1, pnlSerialStatusLight.Height - 1));
+        pnlSerialStatusLight.Region = new System.Drawing.Region(path);
+
         // 复用全局共享串口（FrmMain 启动时已打开，避免重复创建）
         // 必须在 InitializeComponent 之后赋值，否则会被 designer 里的 new SerialPort 覆盖
         serialPort1 = XPT_Data.SharedSerialPort;
@@ -339,6 +367,8 @@ public class FrmSettingPlatform : Form
             this.m_tsbtnSave = new System.Windows.Forms.ToolStripButton();
             this.m_tsbtnSerialConfig = new System.Windows.Forms.ToolStripButton();
             this.m_tsbtnExit = new System.Windows.Forms.ToolStripButton();
+            this.pnlSerialStatusLight = new System.Windows.Forms.Panel();
+            this.lblSerialStatusText = new System.Windows.Forms.Label();
             this.statusStrip1 = new System.Windows.Forms.StatusStrip();
             this.lbErsaOnlineURL = new System.Windows.Forms.Label();
             this.tbErsaOnlineUrl = new System.Windows.Forms.TextBox();
@@ -372,21 +402,21 @@ public class FrmSettingPlatform : Form
             this.toolStrip1.Text = "toolStrip1";
             // 
             // m_tsbtnSave
-            //
+            // 
             this.m_tsbtnSave.BackColor = System.Drawing.SystemColors.ActiveCaption;
             this.m_tsbtnSave.Name = "m_tsbtnSave";
-            this.m_tsbtnSave.Size = new System.Drawing.Size(72, 44);
-            this.m_tsbtnSave.Text = "Save";
+            this.m_tsbtnSave.Size = new System.Drawing.Size(66, 44);
+            this.m_tsbtnSave.Text = "保存";
             this.m_tsbtnSave.Click += new System.EventHandler(this.btnSave_Click);
-            //
+            // 
             // m_tsbtnSerialConfig
-            //
+            // 
             this.m_tsbtnSerialConfig.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Text;
             this.m_tsbtnSerialConfig.Name = "m_tsbtnSerialConfig";
-            this.m_tsbtnSerialConfig.Size = new System.Drawing.Size(96, 44);
+            this.m_tsbtnSerialConfig.Size = new System.Drawing.Size(114, 44);
             this.m_tsbtnSerialConfig.Text = "串口配置";
             this.m_tsbtnSerialConfig.Click += new System.EventHandler(this.m_tsbtnSerialConfig_Click);
-            //
+            // 
             // m_tsbtnExit
             // 
             this.m_tsbtnExit.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Text;
@@ -397,6 +427,28 @@ public class FrmSettingPlatform : Form
             this.m_tsbtnExit.ToolTipText = "保存退出";
             this.m_tsbtnExit.Click += new System.EventHandler(this.m_tsbtnExit_Click);
             // 
+            // pnlSerialStatusLight
+            // 
+            this.pnlSerialStatusLight.BackColor = System.Drawing.Color.DimGray;
+            this.pnlSerialStatusLight.Location = new System.Drawing.Point(264, 2);
+            this.pnlSerialStatusLight.Margin = new System.Windows.Forms.Padding(8, 3, 2, 3);
+            this.pnlSerialStatusLight.Name = "pnlSerialStatusLight";
+            this.pnlSerialStatusLight.Size = new System.Drawing.Size(0, 44);
+            this.pnlSerialStatusLight.TabIndex = 0;
+            this.pnlSerialStatusLight.Paint += new System.Windows.Forms.PaintEventHandler(this.pnlSerialStatusLight_Paint);
+            // 
+            // lblSerialStatusText
+            // 
+            this.lblSerialStatusText.AutoSize = true;
+            this.lblSerialStatusText.Font = new System.Drawing.Font("微软雅黑", 9F, System.Drawing.FontStyle.Bold);
+            this.lblSerialStatusText.ForeColor = System.Drawing.Color.DimGray;
+            this.lblSerialStatusText.Location = new System.Drawing.Point(264, 2);
+            this.lblSerialStatusText.Margin = new System.Windows.Forms.Padding(2, 6, 4, 3);
+            this.lblSerialStatusText.Name = "lblSerialStatusText";
+            this.lblSerialStatusText.Size = new System.Drawing.Size(134, 44);
+            this.lblSerialStatusText.TabIndex = 1;
+            this.lblSerialStatusText.Text = "串口未连接";
+            // 
             // statusStrip1
             // 
             this.statusStrip1.ImageScalingSize = new System.Drawing.Size(20, 20);
@@ -406,34 +458,6 @@ public class FrmSettingPlatform : Form
             this.statusStrip1.Size = new System.Drawing.Size(1384, 22);
             this.statusStrip1.TabIndex = 28;
             this.statusStrip1.Text = "statusStrip1";
-            //
-            // pnlSerialStatusLight（圆形 LED 指示灯）
-            //
-            this.pnlSerialStatusLight = new System.Windows.Forms.Panel();
-            this.pnlSerialStatusLight.Name = "pnlSerialStatusLight";
-            this.pnlSerialStatusLight.Size = new System.Drawing.Size(24, 24);
-            this.pnlSerialStatusLight.BackColor = System.Drawing.Color.DimGray;
-            this.pnlSerialStatusLight.Margin = new System.Windows.Forms.Padding(8, 3, 2, 3);
-            this.pnlSerialStatusLight.Paint += new System.Windows.Forms.PaintEventHandler(this.pnlSerialStatusLight_Paint);
-            // 设置圆形 Region，让 Panel 显示为 LED 圆点
-            {
-                var path = new System.Drawing.Drawing2D.GraphicsPath();
-                path.AddEllipse(0, 0, this.pnlSerialStatusLight.Width - 1, this.pnlSerialStatusLight.Height - 1);
-                this.pnlSerialStatusLight.Region = new System.Drawing.Region(path);
-            }
-            //
-            // lblSerialStatusText（指示灯旁的状态文字）
-            //
-            this.lblSerialStatusText = new System.Windows.Forms.Label();
-            this.lblSerialStatusText.Name = "lblSerialStatusText";
-            this.lblSerialStatusText.Text = "串口未连接";
-            this.lblSerialStatusText.Font = new System.Drawing.Font("Microsoft YaHei", 9F, System.Drawing.FontStyle.Bold);
-            this.lblSerialStatusText.ForeColor = System.Drawing.Color.DimGray;
-            this.lblSerialStatusText.AutoSize = true;
-            this.lblSerialStatusText.Margin = new System.Windows.Forms.Padding(2, 6, 4, 3);
-            // 把 LED + 文字作为 ToolStripControlHost 嵌入顶部工具栏
-            this.toolStrip1.Items.Add(new System.Windows.Forms.ToolStripControlHost(this.pnlSerialStatusLight));
-            this.toolStrip1.Items.Add(new System.Windows.Forms.ToolStripControlHost(this.lblSerialStatusText));
             // 
             // lbErsaOnlineURL
             // 
@@ -562,9 +586,9 @@ public class FrmSettingPlatform : Form
             this.Padding = new System.Windows.Forms.Padding(6, 3, 6, 3);
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
             this.Text = "Platform Settings";
+            this.Activated += new System.EventHandler(this.FrmSettingPlatform_Activated);
             this.FormClosed += new System.Windows.Forms.FormClosedEventHandler(this.FrmSettingPlatform_FormClosed);
             this.Load += new System.EventHandler(this.FrmSettingTcpip_Load);
-            this.Activated += new System.EventHandler(this.FrmSettingPlatform_Activated);
             this.toolStrip1.ResumeLayout(false);
             this.toolStrip1.PerformLayout();
             this.groupBox4.ResumeLayout(false);
